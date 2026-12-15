@@ -1,6 +1,6 @@
 # Fabric 26.3 Java bridge integration
 
-Status: **Phase 0 complete; source integration not yet started.**
+Status: **Phase 0 complete; bridge import audit completed; source integration not yet started.**
 
 Target: Fabric mods compiled for Minecraft Java 26.3 only. The 1.20.1 and Forge bridges are explicitly out of scope.
 
@@ -35,7 +35,7 @@ Excluded:
 - [x] Read Skyline's 26.3 bridge architecture and build instructions.
 
 ### Phase 1 — Import and build the 26.3 bridge (next)
-- [ ] Pin the exact Skyline/26.3 bridge source revision and record upstream attribution/licences.
+- [ ] Pin the exact Skyline `java-bridge` source commit and record upstream attribution/licences. See [the import audit](skyline-26.3-import-audit.md).
 - [ ] Import only 26.3 bridge crates, Java sources, platform mixins, and required tooling.
 - [ ] Exclude all 1.20.1/Forge/NeoForge bridge code and workflows.
 - [ ] Wire the `java-mods` feature through the client workspace.
