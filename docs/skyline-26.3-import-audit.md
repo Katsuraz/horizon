@@ -59,3 +59,23 @@ Explicitly exclude from the import:
 - unrelated upstream workspace crates and application features.
 
 The source tree is larger than a single crate import. The next safe unit is the dependency/build-system comparison and a path-by-path import manifest, before creating copied source files.
+
+
+## Target-workspace comparison (source pin above)
+
+The target repo already contains the two local crates that the bridge manifest references:
+- `crates/horizon-port-pack`
+- `crates/horizon-prepare`
+
+The target client and Skyline client both use wgpu 30.0.1 and pollster 0.4, and the target workspace already has `ureq` 2 and `sha2` 0.10 in use. That reduces dependency churn, but does not remove the need to check feature unification and target-specific wgpu features.
+
+Differences and integration risks found:
+- Skyline adds `horizon-jvm` as an optional client dependency and gates it behind `java-mods`; the target has neither the workspace member nor feature.
+- The bridge package declares Rust 1.90, while the target workspace package metadata still says Rust 1.85 (the target client itself declares 1.90). Aligning the workspace's advertised MSRV is a separate compatibility decision; do not silently raise it without checking CI/toolchains.
+- The bridge crate uses ZIP 2, while the target client currently uses ZIP 9.1.3. Keep these dependencies scoped to their respective crates rather than trying to unify them by force.
+- The bridge uses wgpu 30.0.1 with Vulkan/Metal/Naga and platform-specific GLES/DX12 features. The target client has its own wgpu feature set; enabling the bridge may unify GPU backend features and affect binary size/build requirements.
+- Skyline's client integration imports a large set of game-specific hooks and APIs. The target's existing game architecture must be ported against those call sites; the bridge crate alone cannot compile into a working mod runtime.
+
+## Immediate implementation gate
+
+Before copying source, create a target-specific compatibility map for every direct local dependency and every client hook referenced by `java_mods.rs` / `java_server.rs`. Then import the bridge crate and Java platform sources in a single source-preserving batch, retaining upstream file headers and licence notices. Do not add a placeholder `java-mods` feature that advertises functionality before its runtime path exists.
