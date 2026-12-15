@@ -34,3 +34,28 @@ Status: source audit in progress. No bridge runtime code has been imported yet.
 - Keep Fabric Loader, Fabric API, Mixin, ASM, and other third-party jars downloaded and hash-pinned as the reference does; do not vendor them.
 - Preserve MIT attribution and any separate notices for third-party code. Check each copied file's provenance rather than assuming every file has the repository's licence.
 - Keep existing `.hmod` and `.hnmod` behavior intact.
+
+
+## Pinned upstream revision and source inventory
+
+Pinned reference:
+- Branch: `Antsahw/Skyline:java-bridge`
+- Exact commit: `99e8ba80497e0515909af4601a4b078020034d2c`
+- Commit URL: https://github.com/Antsahw/Skyline/commit/99e8ba80497e0515909af4601a4b078020034d2c
+- Commit date: 2026-11-09 (upstream branch HEAD at audit time)
+
+The recursive Git tree for that commit contains the following relevant 26.3 Fabric bridge groups:
+- `crates/horizon-jvm/Cargo.toml`, `build.rs`, `fabric-api.tsv`, `fabric-libs.tsv`
+- Rust runtime/JNI files under `crates/horizon-jvm/src/` (including `lib.rs`, `runtime.rs`, `libs.rs`, `events.rs`, `content.rs`, `platform.rs`, `world.rs`, `device.rs`, `facade.rs`, and GPU helpers)
+- Fabric bootstrap Java under `crates/horizon-jvm/java/dev/horizonlab/bridge/`
+- Fabric 26.3 platform Java and mixins under `crates/horizon-jvm/java/platform/`
+- Game-side bridge hooks under `crates/horizon-client/src/game/java_mods*` and `java_server*`
+- Bridge tests under `crates/horizon-jvm/tests/`
+
+Explicitly exclude from the import:
+- `crates/horizon-jvm/src/boot112.rs`, `neoforge.rs`
+- `crates/horizon-jvm/java/neoforge/`, `platform112/`, `c112/`, and `neo/`
+- `crates/horizon-jvm/tests/boot112.rs`
+- unrelated upstream workspace crates and application features.
+
+The source tree is larger than a single crate import. The next safe unit is the dependency/build-system comparison and a path-by-path import manifest, before creating copied source files.
